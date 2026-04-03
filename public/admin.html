@@ -1,0 +1,285 @@
+0<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Add Projects</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .admin-container {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        .admin-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #1e293b;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #374151;
+        }
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        .tech-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .tech-input input {
+            flex: 1;
+        }
+        .tech-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .tech-tag {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .tech-tag button {
+            background: none;
+            border: none;
+            color: #0369a1;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+        }
+        .btn {
+            background: #2563eb;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+        .btn:hover {
+            background: #1d4ed8;
+        }
+        .btn-secondary {
+            background: #6b7280;
+            margin-left: 10px;
+        }
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        .success-message {
+            background: #10b981;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .error-message {
+            background: #ef4444;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <h1 class="admin-title">Add New Project</h1>
+        
+        <div class="success-message" id="successMessage">
+            Project added successfully!
+        </div>
+        
+        <div class="error-message" id="errorMessage">
+            Error adding project. Please try again.
+        </div>
+
+        <form id="projectForm">
+            <div class="form-group">
+                <label for="title">Project Title *</label>
+                <input type="text" id="title" name="title" required>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description *</label>
+                <textarea id="description" name="description" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Technologies *</label>
+                <div class="tech-input">
+                    <input type="text" id="techInput" placeholder="Add technology">
+                    <button type="button" onclick="addTechnology()">Add</button>
+                </div>
+                <div class="tech-list" id="techList"></div>
+                <input type="hidden" id="technologies" name="technologies">
+            </div>
+
+            <div class="form-group">
+                <label for="imageUrl">Image URL</label>
+                <input type="url" id="imageUrl" name="imageUrl" placeholder="https://example.com/image.jpg">
+            </div>
+
+            <div class="form-group">
+                <label for="projectUrl">Live Demo URL</label>
+                <input type="url" id="projectUrl" name="projectUrl" placeholder="https://example.com">
+            </div>
+
+            <div class="form-group">
+                <label for="githubUrl">GitHub URL</label>
+                <input type="url" id="githubUrl" name="githubUrl" placeholder="https://github.com/username/repo">
+            </div>
+
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="featured" name="featured">
+                    <label for="featured">Featured Project</label>
+                </div>
+            </div>
+
+            <div style="text-align: center;">
+                <button type="submit" class="btn">Add Project</button>
+                <button type="button" class="btn btn-secondary" onclick="resetForm()">Reset</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        let technologies = [];
+
+        function addTechnology() {
+            const input = document.getElementById('techInput');
+            const tech = input.value.trim();
+            
+            if (tech && !technologies.includes(tech)) {
+                technologies.push(tech);
+                updateTechList();
+                input.value = '';
+            }
+        }
+
+        function removeTechnology(tech) {
+            technologies = technologies.filter(t => t !== tech);
+            updateTechList();
+        }
+
+        function updateTechList() {
+            const techList = document.getElementById('techList');
+            const technologiesInput = document.getElementById('technologies');
+            
+            techList.innerHTML = technologies.map(tech => 
+                `<div class="tech-tag">
+                    ${tech}
+                    <button type="button" onclick="removeTechnology('${tech}')">&times;</button>
+                </div>`
+            ).join('');
+            
+            technologiesInput.value = JSON.stringify(technologies);
+        }
+
+        function resetForm() {
+            document.getElementById('projectForm').reset();
+            technologies = [];
+            updateTechList();
+            hideMessages();
+        }
+
+        function showSuccess() {
+            document.getElementById('successMessage').style.display = 'block';
+            document.getElementById('errorMessage').style.display = 'none';
+            setTimeout(hideMessages, 3000);
+        }
+
+        function showError() {
+            document.getElementById('errorMessage').style.display = 'block';
+            document.getElementById('successMessage').style.display = 'none';
+            setTimeout(hideMessages, 3000);
+        }
+
+        function hideMessages() {
+            document.getElementById('successMessage').style.display = 'none';
+            document.getElementById('errorMessage').style.display = 'none';
+        }
+
+        // Handle Enter key in technology input
+        document.getElementById('techInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addTechnology();
+            }
+        });
+
+        // Handle form submission
+        document.getElementById('projectForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = {
+                title: formData.get('title'),
+                description: formData.get('description'),
+                technologies: JSON.parse(formData.get('technologies') || '[]'),
+                imageUrl: formData.get('imageUrl') || 'https://via.placeholder.com/400x250',
+                projectUrl: formData.get('projectUrl'),
+                githubUrl: formData.get('githubUrl'),
+                featured: formData.get('featured') === 'on'
+            };
+
+            try {
+                const response = await fetch('/api/projects', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    showSuccess();
+                    resetForm();
+                } else {
+                    showError();
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError();
+            }
+        });
+    </script>
+</body>
+</html>
